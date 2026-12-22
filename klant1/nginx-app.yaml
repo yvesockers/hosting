@@ -1,18 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: klnat1
+  name: web-nginx 
   labels:
-    app: klant1
+    app: web-nginx 
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: klnat1
+      app: web-nginx 
   template:
     metadata:
       labels:
-        app: klnat1
+        app: web-nginx 
     spec:
       containers:
         - name: nginx

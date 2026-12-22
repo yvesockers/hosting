@@ -80,7 +80,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: klnat1
+                name: web-nginx
                 port:
                   name: http
 

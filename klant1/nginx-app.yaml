@@ -78,7 +78,7 @@ spec:
   rules:
     - http:
         paths:
-          - path: /klant1/web
+          - path: /klant1/web/
             pathType: Prefix
             backend:
               service:

@@ -71,6 +71,8 @@ kind: Ingress
 metadata:
   name: klant1
   namespace: klant1
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: klant1-klant1-strip-prefix@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:

@@ -67,7 +67,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: klnat1
+  name: klant1
   namespace: klant1
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: klant1-klnat1-strip-prefix@kubernetescrd

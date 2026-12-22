@@ -59,7 +59,7 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
-  name: klnat1-strip-prefix
+  name: klant1-strip-prefix
   namespace: klant1
 spec:
   stripPrefix:

@@ -1,18 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: nginx-web
+  name: klnat1
   labels:
-    app: nginx-web
+    app: klant1
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: nginx-web
+      app: klnat1
   template:
     metadata:
       labels:
-        app: nginx-web
+        app: klnat1
     spec:
       containers:
         - name: nginx
@@ -43,21 +43,22 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: nginx-web
+  name: klnat1
 spec:
   type: ClusterIP
   selector:
-    app: nginx-web
+    app: klnat1
   ports:
     - name: http
       port: 80
       targetPort: http
 
 ---
-apiVersion: traefik.containo.us/v1alpha1
+apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
-  name: nginx-web-strip-prefix
+  name: klnat1-strip-prefix
+  namespace: klant1
 spec:
   stripPrefix:
     prefixes:
@@ -66,26 +67,20 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: nginx-web
+  name: klnat1
+  namespace: klant1
   annotations:
-    traefik.ingress.kubernetes.io/router.middlewares: nginx-web-strip-prefix@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: klant1-klnat1-strip-prefix@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
     - http:
         paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: nginx-web
-                port:
-                  name: http
           - path: /klant1/web
             pathType: Prefix
             backend:
               service:
-                name: nginx-web
+                name: klnat1
                 port:
                   name: http
 

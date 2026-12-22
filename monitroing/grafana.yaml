@@ -29,6 +29,9 @@ spec:
               value: "http://192.168.2.50/grafana/"
             - name: GF_SERVER_SERVE_FROM_SUB_PATH
               value: "true"
+      volumes:
+        - name: grafana-storage
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

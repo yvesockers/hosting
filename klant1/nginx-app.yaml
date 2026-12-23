@@ -1,86 +1,53 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: web-nginx 
-  namespace: klant1
+  name: nginx
   labels:
-    app: web-nginx 
+    app: nginx
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: web-nginx 
+      app: nginx
   template:
     metadata:
       labels:
-        app: web-nginx 
+        app: nginx
     spec:
       containers:
         - name: nginx
-          image: nginx:1.27-alpine
+          image: nginx:stable
           ports:
-            - name: http
-              containerPort: 80
-          resources:
-            requests:
-              cpu: 50m
-              memory: 64Mi
-            limits:
-              cpu: 250m
-              memory: 128Mi
-          readinessProbe:
-            httpGet:
-              path: /
-              port: http
-            initialDelaySeconds: 5
-            periodSeconds: 10
-          livenessProbe:
-            httpGet:
-              path: /
-              port: http
-            initialDelaySeconds: 10
-            periodSeconds: 20
+            - containerPort: 80
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: web-nginx
-  namespace: klant1
+  name: nginx
 spec:
   type: ClusterIP
   selector:
-    app: web-nginx 
+    app: nginx
   ports:
     - name: http
       port: 80
-      targetPort: http
-
+      targetPort: 80
 ---
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
+apiVersion: networking.k8s.io/v1
+kind: Ingress
 metadata:
-  name: klant1-strip-prefix
-  namespace: klant1
+  name: nginx-ingress
 spec:
-  stripPrefix:
-    prefixes:
-      - /klant1/web
----
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
-metadata:
-  name: klant1
-  namespace: klant1
-spec:
-  entryPoints:
-    - web
-  routes:
-    - match: PathPrefix(`/klant1/web`)
-      kind: Rule
-      middlewares:
-        - name: klant1-strip-prefix
-          namespace: klant1
-      services:
-        - name: web-nginx
-          port: 80
+  ingressClassName: traefik
+  rules:
+    - host: klant1.home.arpa
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx
+                port:
+                  number: 80
 

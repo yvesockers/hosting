@@ -39,9 +39,9 @@ spec:
           persistentVolumeClaim:
             claimName: filebrowser-db
         - name: rootdir
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: filebrowser-rootdir
 ---
-
 apiVersion: v1
 kind: Service
 metadata:
@@ -53,11 +53,10 @@ spec:
   ports:
     - name: http
       port: 80
-      targetPort: 80
+      targetPort: 8080
       protocol: TCP
   selector:
     app: filebrowser
-
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -76,6 +75,17 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: filebrowser-db
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: filebrowser-rootdir
 spec:
   accessModes:
     - ReadWriteOnce

@@ -40,7 +40,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: test.home.arpa
+    - host: test.test
       http:
         paths:
           - path: /

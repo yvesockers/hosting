@@ -36,7 +36,8 @@ spec:
           configMap:
             name: filebrowser
         - name: db
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: filebrowser-db
         - name: rootdir
           emptyDir: {}
 ---

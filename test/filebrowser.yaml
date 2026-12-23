@@ -21,13 +21,13 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: 80
               protocol: TCP
           volumeMounts:
             - name: db
-              mountPath: /db
+              mountPath: /database
             - name: rootdir
-              mountPath: /rootdir
+              mountPath: /srv
       volumes:
         - name: db
           persistentVolumeClaim:

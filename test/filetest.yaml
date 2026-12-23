@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: filebrowser-config
+  name: file-manager-config
 data:
   .filebrowser.json: |
     {
@@ -9,14 +9,14 @@ data:
       "baseURL": "",
       "address": "",
       "log": "stdout",
-      "database": "/db/filebrowser.db",
+      "database": "/db/filemanager.db",
       "root": "/rootdir"
     }
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: filebrowser-db
+  name: file-manager-db
 spec:
   accessModes:
     - ReadWriteOnce
@@ -27,7 +27,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: filebrowser-rootdir
+  name: file-manager-rootdir
 spec:
   accessModes:
     - ReadWriteOnce
@@ -38,23 +38,23 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: filebrowser
+  name: file-manager
   labels:
-    app: filebrowser
+    app: file-manager
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app: filebrowser
+      app: file-manager
   template:
     metadata:
       labels:
-        app: filebrowser
+        app: file-manager
     spec:
       containers:
-        - name: filebrowser
+        - name: file-manager
           image: filebrowser/filebrowser:v2.32.0
           imagePullPolicy: IfNotPresent
           ports:
@@ -62,34 +62,34 @@ spec:
               containerPort: 80
               protocol: TCP
           volumeMounts:
-            - name: config
+            - name: settings
               mountPath: /.filebrowser.json
               subPath: .filebrowser.json
-            - name: db
+            - name: database
               mountPath: /db
-            - name: rootdir
+            - name: files
               mountPath: /rootdir
       volumes:
-        - name: config
+        - name: settings
           configMap:
-            name: filebrowser-config
-        - name: db
+            name: file-manager-config
+        - name: database
           persistentVolumeClaim:
-            claimName: filebrowser-db
-        - name: rootdir
+            claimName: file-manager-db
+        - name: files
           persistentVolumeClaim:
-            claimName: filebrowser-rootdir
+            claimName: file-manager-rootdir
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: filebrowser
+  name: file-manager
   labels:
-    app: filebrowser
+    app: file-manager
 spec:
   type: ClusterIP
   selector:
-    app: filebrowser
+    app: file-manager
   ports:
     - name: http
       port: 80

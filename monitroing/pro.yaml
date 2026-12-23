@@ -21,12 +21,27 @@ data:
 
       - job_name: kubernetes-cadvisor
         scheme: https
-        metrics_path: /metrics/cadvisor
-        kubernetes_sd_configs:
-          - role: node
-        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+
         tls_config:
           ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+
+        kubernetes_sd_configs:
+          - role: node
+
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_node_name]
+            target_label: node
+
+          - target_label: __address__
+            replacement: kubernetes.default.svc:443
+
+          - source_labels: [__meta_kubernetes_node_name]
+            target_label: __metrics_path__
+            regex: (.+)
+            replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor
 ---
 apiVersion: apps/v1
 kind: Deployment

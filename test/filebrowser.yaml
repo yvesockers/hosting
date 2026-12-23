@@ -24,17 +24,11 @@ spec:
               containerPort: 8080
               protocol: TCP
           volumeMounts:
-            - name: config
-              mountPath: /.filebrowser.json
-              subPath: .filebrowser.json
             - name: db
               mountPath: /db
             - name: rootdir
               mountPath: /rootdir
       volumes:
-        - name: config
-          configMap:
-            name: filebrowser
         - name: db
           persistentVolumeClaim:
             claimName: filebrowser-db
@@ -57,19 +51,7 @@ spec:
       protocol: TCP
   selector:
     app: filebrowser
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: filebrowser
-data:
-  .filebrowser.json: |
-    {
-      "address": "0.0.0.0",
-      "port": 8080,
-      "root": "/rootdir",
-      "database": "/db/filebrowser.db"
-    }
+
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

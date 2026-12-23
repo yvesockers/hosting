@@ -14,27 +14,29 @@ metadata:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: prometheus-monitoring
+  name: prometheus-discovery
 rules:
   - apiGroups: [""]
     resources:
-      - nodes
-      - nodes/proxy
-      - nodes/metrics
       - pods
+      - nodes
       - services
       - endpoints
-    verbs: ["get", "list", "watch"]
+      - nodes/proxy
+    verbs:
+      - get
+      - list
+      - watch
 
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: prometheus-monitoring
+  name: prometheus-discovery
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: prometheus-monitoring
+  name: prometheus-discovery
 subjects:
   - kind: ServiceAccount
     name: prometheus
@@ -50,60 +52,73 @@ data:
   prometheus.yml: |
     global:
       scrape_interval: 15s
+      evaluation_interval: 15s
 
     scrape_configs:
+
+      # Prometheus zelf
       - job_name: prometheus
         static_configs:
           - targets:
               - localhost:9090
 
+      # Kubernetes Pods
+      - job_name: kubernetes-pods
+        kubernetes_sd_configs:
+          - role: pod
+
+        relabel_configs:
+          - source_labels:
+              - __meta_kubernetes_pod_annotation_prometheus_io_scrape
+            action: keep
+            regex: "true"
+
+          - source_labels:
+              - __meta_kubernetes_pod_annotation_prometheus_io_path
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+
+          - source_labels:
+              - __address__
+              - __meta_kubernetes_pod_annotation_prometheus_io_port
+            action: replace
+            regex: '([^:]+)(?::[0-9]+)?;([0-9]+)'
+            replacement: '$1:$2'
+            target_label: __address__
+
+          - source_labels:
+              - __meta_kubernetes_namespace
+            target_label: namespace
+
+          - source_labels:
+              - __meta_kubernetes_pod_name
+            target_label: pod
+
+      # cAdvisor via Kubernetes API
       - job_name: kubernetes-cadvisor
         scheme: https
 
+        kubernetes_sd_configs:
+          - role: node
+
         authorization:
           credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
 
         tls_config:
           ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
 
-        kubernetes_sd_configs:
-          - role: node
-
         relabel_configs:
-          - source_labels: [__meta_kubernetes_node_name]
-            target_label: node
+          - action: labelmap
+            regex: __meta_kubernetes_node_label_(.+)
 
           - target_label: __address__
             replacement: kubernetes.default.svc:443
 
-          - source_labels: [__meta_kubernetes_node_name]
+          - source_labels:
+              - __meta_kubernetes_node_name
             target_label: __metrics_path__
-            regex: (.+)
             replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor
-
-      - job_name: kubernetes-nodes
-        scheme: https
-
-        authorization:
-          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-
-        tls_config:
-          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-
-        kubernetes_sd_configs:
-          - role: node
-
-        relabel_configs:
-          - source_labels: [__meta_kubernetes_node_name]
-            target_label: node
-
-          - target_label: __address__
-            replacement: kubernetes.default.svc:443
-
-          - source_labels: [__meta_kubernetes_node_name]
-            target_label: __metrics_path__
-            regex: (.+)
-            replacement: /api/v1/nodes/${1}/proxy/metrics
 
 ---
 apiVersion: v1
@@ -116,7 +131,7 @@ spec:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 5Gi
+      storage: 10Gi
 
 ---
 apiVersion: apps/v1
@@ -147,24 +162,18 @@ spec:
 
       containers:
         - name: prometheus
-          image: prom/prometheus:v3.17.0
+          image: prom/prometheus:latest
+          imagePullPolicy: IfNotPresent
 
           args:
             - --config.file=/etc/prometheus/prometheus.yml
             - --storage.tsdb.path=/prometheus
-            - --storage.tsdb.retention.time=7d
-            - --storage.tsdb.retention.size=3GB
+            - --storage.tsdb.retention.time=15d
+            - --web.listen-address=:9090
 
           ports:
-            - containerPort: 9090
-
-          resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              cpu: "1"
-              memory: 1Gi
+            - name: web
+              containerPort: 9090
 
           volumeMounts:
             - name: config
@@ -173,6 +182,28 @@ spec:
 
             - name: data
               mountPath: /prometheus
+
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: web
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: web
+            initialDelaySeconds: 30
+            periodSeconds: 15
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
 
       volumes:
         - name: config
@@ -196,6 +227,7 @@ spec:
     app: prometheus
 
   ports:
-    - name: http
+    - name: web
       port: 9090
-      targetPort: 9090
+      targetPort: web
+      protocol: TCP

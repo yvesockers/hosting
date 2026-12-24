@@ -1,9 +1,4 @@
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: monitoring
 
----
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -55,7 +50,11 @@ data:
       evaluation_interval: 15s
 
     scrape_configs:
-
+      # Kubernetes podgegevens
+      - job_name: kube-state-metrics
+        static_configs:
+          - targets:
+              - kube-state-metrics.monitoring.svc.cluster.local:8080
       # Prometheus zelf
       - job_name: prometheus
         static_configs:

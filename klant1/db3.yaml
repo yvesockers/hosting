@@ -50,8 +50,8 @@ spec:
             - name: MARIADB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: mariadb3-secret
-                  key: mariadb3-password
+                  name: mariadb-secret
+                  key: mariadb-password
           volumeMounts:
             - name: mariadb3-data
               mountPath: /var/lib/mysql

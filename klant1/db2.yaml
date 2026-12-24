@@ -53,7 +53,7 @@ spec:
                   name: mariadb-secret
                   key: mariadb-password
           volumeMounts:
-            - name: mariadb-data
+            - name: mariadb2-data
               mountPath: /var/lib/mysql
       volumes:
         - name: mariadb2-data

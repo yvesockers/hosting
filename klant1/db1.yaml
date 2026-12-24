@@ -1,11 +1,12 @@
+
 apiVersion: v1
 kind: Secret
 metadata:
   name: mariadb-secret
 type: Opaque
 stringData:
-  mariadb-root-password: "hallo100"
-  mariadb-password: "hallo100"
+  mariadb-root-password: "VERVANG_ROOT_WACHTWOORD"
+  mariadb-password: "VERVANG_KLANT_WACHTWOORD"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -24,17 +25,24 @@ metadata:
   name: mariadb
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
-      app: mariadb
+      app: mariadb-primary
   template:
     metadata:
       labels:
-        app: mariadb
+        app: mariadb-primary
     spec:
       containers:
         - name: mariadb
           image: mariadb:11
+          args:
+            - "--server-id=1"
+            - "--log-bin=mariadb-bin"
+            - "--binlog-format=ROW"
+            - "--bind-address=0.0.0.0"
           ports:
             - containerPort: 3306
           env:
@@ -66,7 +74,131 @@ metadata:
   name: mariadb
 spec:
   selector:
-    app: mariadb
+    app: mariadb-primary
+  ports:
+    - port: 3306
+      targetPort: 3306
+  type: ClusterIP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mariadb-replica1-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb-replica1
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mariadb-replica1
+  template:
+    metadata:
+      labels:
+        app: mariadb-replica1
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb:11
+          args:
+            - "--server-id=2"
+            - "--read-only=ON"
+            - "--relay-log=relay-bin"
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mariadb-secret
+                  key: mariadb-root-password
+          volumeMounts:
+            - name: mariadb-data
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mariadb-data
+          persistentVolumeClaim:
+            claimName: mariadb-replica1-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mariadb-replica1
+spec:
+  selector:
+    app: mariadb-replica1
+  ports:
+    - port: 3306
+      targetPort: 3306
+  type: ClusterIP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mariadb-replica2-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb-replica2
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mariadb-replica2
+  template:
+    metadata:
+      labels:
+        app: mariadb-replica2
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb:11
+          args:
+            - "--server-id=3"
+            - "--read-only=ON"
+            - "--relay-log=relay-bin"
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mariadb-secret
+                  key: mariadb-root-password
+          volumeMounts:
+            - name: mariadb-data
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mariadb-data
+          persistentVolumeClaim:
+            claimName: mariadb-replica2-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mariadb-replica2
+spec:
+  selector:
+    app: mariadb-replica2
   ports:
     - port: 3306
       targetPort: 3306

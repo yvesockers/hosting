@@ -41,8 +41,8 @@ spec:
             - name: MARIADB_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: mariadb3-secret
-                  key: mariadb3-root-password
+                  name: mariadb-secret
+                  key: mariadb-root-password
             - name: MARIADB_DATABASE
               value: klant1
             - name: MARIADB_USER

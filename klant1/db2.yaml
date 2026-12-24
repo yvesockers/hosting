@@ -10,7 +10,7 @@ stringData:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: mariadb-pvc
+  name: mariadb2-pvc
 spec:
   accessModes:
     - ReadWriteOnce
@@ -21,7 +21,7 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: mariadb
+  name: mariadb2
 spec:
   replicas: 1
   selector:
@@ -56,17 +56,17 @@ spec:
             - name: mariadb-data
               mountPath: /var/lib/mysql
       volumes:
-        - name: mariadb-data
+        - name: mariadb2-data
           persistentVolumeClaim:
-            claimName: mariadb-pvc
+            claimName: mariadb2-pvc
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: mariadb
+  name: mariadb2
 spec:
   selector:
-    app: mariadb
+    app: mariadb2
   ports:
     - port: 3306
       targetPort: 3306

@@ -65,10 +65,10 @@ spec:
           resources:
             requests:
               cpu: 100m
-              memory: 150Mi
+              memory: 1250Mi
             limits:
               cpu: 1000m
-              memory: 150Mi
+              memory: 350Mi
 
           volumeMounts:
             - name: mysql2-data

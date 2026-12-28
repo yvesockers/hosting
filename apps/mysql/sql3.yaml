@@ -1,1 +1,85 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mysql3-secret
+type: Opaque
+stringData:
+  root-password: "VERVANG_DOOR_EEN_STERK_WACHTWOORD"
 
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql3
+spec:
+  clusterIP: None
+  selector:
+    app: mysql3
+  ports:
+    - name: mysql3
+      port: 3306
+      targetPort: 3306
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql3
+spec:
+  serviceName: mysql3
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: mysql3
+
+  template:
+    metadata:
+      labels:
+        app: mysql3
+
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+
+          ports:
+            - name: mysql3
+              containerPort: 3306
+
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: root-password
+
+            - name: MYSQL_DATABASE
+              value: appdb
+
+          args:
+            - --innodb-buffer-pool-size=128M
+            - --max-connections=20
+            - --performance-schema=OFF
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 250Mi
+            limits:
+              cpu: 1000m
+              memory: 250Mi
+
+          volumeMounts:
+            - name: mysql3-data
+              mountPath: /var/lib/mysql3
+
+  volumeClaimTemplates:
+    - metadata:
+        name: mysql3-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 5Gi

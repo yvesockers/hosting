@@ -17,7 +17,7 @@ spec:
           image: phpmyadmin:latest
           env:
             - name: PMA_HOSTS
-              value:"mysql.sql.svc.cluster.local,mysql2.sql.svc.cluster.local"
+              value: "mysql.sql.svc.cluster.local,mysql2.sql.svc.cluster.local"
             - name: PMA_PORTS
               value: "3306,3306"
             - name: PMA_VERBOSES

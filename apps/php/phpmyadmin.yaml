@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: phpmyadmin
+  namespace: mysql
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: phpmyadmin
+
+  template:
+    metadata:
+      labels:
+        app: phpmyadmin
+
+    spec:
+      containers:
+      - name: phpmyadmin
+        image: phpmyadmin:latest
+
+        env:
+          - name: PMA_HOSTS
+            value: "mysql.mysql.svc.cluster.local,mysql-2.mysql.svc.cluster.local"
+
+          - name: PMA_PORTS
+            value: "3306,3307"
+
+          - name: PMA_VERBOSES
+            value: "MySQL 1,MySQL 2"
+
+        ports:
+        - containerPort: 80
+---

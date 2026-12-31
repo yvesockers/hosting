@@ -109,7 +109,7 @@ metadata:
     app.kubernetes.io/instance: my-grafana
     app.kubernetes.io/version: "13.4.1"
 spec:
-  type: Loadbalancer
+  type: LoadBalancer
   ports:
     - name: service
       port: 8080

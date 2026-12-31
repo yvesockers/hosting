@@ -28,8 +28,8 @@ metadata:
 type: Opaque
 data:
   
-  admin-user: "admin"
-  admin-password: 46AW00Bergen
+  admin-user: "YWRtaW4="
+  admin-password: "NDZBVzAwQmVyZ2Vu"
   ldap-toml: ""
 
 ---

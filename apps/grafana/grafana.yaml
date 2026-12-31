@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/instance: my-grafana
     app.kubernetes.io/version: "13.4.1"
   name: my-grafana
-  namespace: default
+  namespace: monitoring
 
 ---
 # Source: grafana/templates/secret.yaml
@@ -38,7 +38,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: my-grafana
-  namespace: default
+  namespace: monitoring
   labels:
     helm.sh/chart: grafana-15.7.1
     app.kubernetes.io/name: grafana
@@ -90,7 +90,7 @@ metadata:
 subjects:
   - kind: ServiceAccount
     name: my-grafana
-    namespace: default
+    namespace: monitoring
 roleRef:
   kind: ClusterRole
   name: my-grafana-clusterrole
@@ -102,7 +102,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: my-grafana
-  namespace: default
+  namespace: monitoring
   labels:
     helm.sh/chart: grafana-15.7.1
     app.kubernetes.io/name: grafana
@@ -125,7 +125,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: my-grafana
-  namespace: default
+  namespace: monitoring
   labels:
     helm.sh/chart: grafana-15.7.1
     app.kubernetes.io/name: grafana
@@ -255,7 +255,7 @@ metadata:
     app.kubernetes.io/instance: my-grafana
     app.kubernetes.io/version: "13.4.1"
   name: my-grafana-test
-  namespace: default
+  namespace: monitoring
   annotations:
     "helm.sh/hook": test
     "helm.sh/hook-delete-policy": "before-hook-creation,hook-succeeded"
@@ -266,7 +266,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: my-grafana-test
-  namespace: default
+  namespace: monitoring
   annotations:
     "helm.sh/hook": test
     "helm.sh/hook-delete-policy": "before-hook-creation,hook-succeeded"
@@ -298,7 +298,7 @@ metadata:
   annotations:
     "helm.sh/hook": test
     "helm.sh/hook-delete-policy": "before-hook-creation,hook-succeeded"
-  namespace: default
+  namespace: monitoring
 spec:
   serviceAccountName: my-grafana-test
   securityContext:

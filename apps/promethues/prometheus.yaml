@@ -696,7 +696,7 @@ metadata:
 subjects:
   - kind: ServiceAccount
     name: mijn-prometheus-server
-    namespace: default
+    namespace: monitoring
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole

@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/instance: mijn-prometheus
     app.kubernetes.io/version: "v0.35.1"
     app.kubernetes.io/managed-by: Helm
-  namespace: default
+  namespace: monitoring
 automountServiceAccountToken: true
 
 ---
@@ -28,14 +28,14 @@ metadata:
     app.kubernetes.io/instance: mijn-prometheus
     app.kubernetes.io/version: "2.21.0"
   name: mijn-prometheus-kube-state-metrics
-  namespace: default
+  namespace: monitoring
 ---
 # Source: prometheus/charts/prometheus-node-exporter/templates/serviceaccount.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: mijn-prometheus-prometheus-node-exporter
-  namespace: default
+  namespace: monitoring
   labels:
     helm.sh/chart: prometheus-node-exporter-6.0.1
     app.kubernetes.io/managed-by: Helm
@@ -57,7 +57,7 @@ metadata:
     app.kubernetes.io/version: "v1.11.4"
     app.kubernetes.io/managed-by: Helm
   name: mijn-prometheus-prometheus-pushgateway
-  namespace: default
+  namespace: monitoring
 automountServiceAccountToken: true
 
 ---
@@ -73,7 +73,7 @@ metadata:
     helm.sh/chart: prometheus-31.3.4
     app.kubernetes.io/part-of: prometheus
   name: mijn-prometheus-server
-  namespace: default
+  namespace: monitoring
   annotations:
     {}
 
@@ -89,7 +89,7 @@ metadata:
     app.kubernetes.io/instance: mijn-prometheus
     app.kubernetes.io/version: "v0.35.1"
     app.kubernetes.io/managed-by: Helm
-  namespace: default
+  namespace: monitoring
 data:
   alertmanager.yml: |
     global: {}
@@ -116,7 +116,7 @@ metadata:
     helm.sh/chart: prometheus-31.3.4
     app.kubernetes.io/part-of: prometheus
   name: mijn-prometheus-server
-  namespace: default
+  namespace: monitoring
 data:
   allow-snippet-annotations: "false"
   alerting_rules.yml: |
@@ -459,7 +459,7 @@ metadata:
     helm.sh/chart: prometheus-31.3.4
     app.kubernetes.io/part-of: prometheus
   name: mijn-prometheus-server
-  namespace: default
+  namespace: monitoring
 spec:
   accessModes:
     - ReadWriteOnce
@@ -694,7 +694,7 @@ roleRef:
 subjects:
 - kind: ServiceAccount
   name: mijn-prometheus-kube-state-metrics
-  namespace: default
+  namespace: monitoring
 ---
 # Source: prometheus/templates/clusterrolebinding.yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -729,7 +729,7 @@ metadata:
     app.kubernetes.io/instance: mijn-prometheus
     app.kubernetes.io/version: "v0.35.1"
     app.kubernetes.io/managed-by: Helm
-  namespace: default
+  namespace: monitoring
 spec:
   type: ClusterIP
   ports:
@@ -753,7 +753,7 @@ metadata:
     app.kubernetes.io/instance: mijn-prometheus
     app.kubernetes.io/version: "v0.35.1"
     app.kubernetes.io/managed-by: Helm
-  namespace: default
+  namespace: monitoring
 spec:
   clusterIP: None
   ports:
@@ -771,7 +771,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: mijn-prometheus-kube-state-metrics
-  namespace: default
+  namespace: monitoring
   labels:    
     helm.sh/chart: kube-state-metrics-9.2.0
     app.kubernetes.io/managed-by: Helm
@@ -799,7 +799,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: mijn-prometheus-prometheus-node-exporter
-  namespace: default
+  namespace: monitoring
   labels:
     helm.sh/chart: prometheus-node-exporter-6.0.1
     app.kubernetes.io/managed-by: Helm
@@ -835,7 +835,7 @@ metadata:
     app.kubernetes.io/version: "v1.11.4"
     app.kubernetes.io/managed-by: Helm
   name: mijn-prometheus-prometheus-pushgateway
-  namespace: default
+  namespace: monitoring
 spec:
   type: ClusterIP
   ports:
@@ -860,7 +860,7 @@ metadata:
     helm.sh/chart: prometheus-31.3.4
     app.kubernetes.io/part-of: prometheus
   name: mijn-prometheus-server
-  namespace: default
+  namespace: monitoring
 spec:
   ports:
     - name: http
@@ -879,7 +879,7 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: mijn-prometheus-prometheus-node-exporter
-  namespace: default
+  namespace: monitoring
   labels:
     helm.sh/chart: prometheus-node-exporter-6.0.1
     app.kubernetes.io/managed-by: Helm
@@ -1015,7 +1015,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: mijn-prometheus-kube-state-metrics
-  namespace: default
+  namespace: monitoring
   labels:    
     helm.sh/chart: kube-state-metrics-9.2.0
     app.kubernetes.io/managed-by: Helm
@@ -1109,7 +1109,7 @@ metadata:
     app.kubernetes.io/version: "v1.11.4"
     app.kubernetes.io/managed-by: Helm  
   name: mijn-prometheus-prometheus-pushgateway
-  namespace: default
+  namespace: monitoring
 spec:
   replicas: 1
   strategy:
@@ -1176,7 +1176,7 @@ metadata:
     helm.sh/chart: prometheus-31.3.4
     app.kubernetes.io/part-of: prometheus
   name: mijn-prometheus-server
-  namespace: default
+  namespace: monitoring
 spec:
   strategy:
     type: Recreate
@@ -1309,7 +1309,7 @@ metadata:
     app.kubernetes.io/instance: mijn-prometheus
     app.kubernetes.io/version: "v0.35.1"
     app.kubernetes.io/managed-by: Helm
-  namespace: default
+  namespace: monitoring
 spec:
   replicas: 1
   minReadySeconds: 0
